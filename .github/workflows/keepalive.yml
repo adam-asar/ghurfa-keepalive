@@ -1,8 +1,8 @@
 name: keepalive
 
 # Keeps the free Render instance of the Ghurfa room from falling asleep.
-# Render free services sleep after ~15 minutes idle, so one request every
-# 10 minutes is enough to keep it warm.
+# Render free services sleep after ~15 minutes idle. Pinging every 5 minutes
+# leaves room for GitHub to delay a scheduled run without the room sleeping.
 #
 # Times below are UTC. Cairo is UTC+2 all year (no DST since 2023), so:
 #   06:00 UTC = 08:00 Cairo  (first ping of the day)
@@ -12,8 +12,8 @@ name: keepalive
 
 on:
   schedule:
-    # every 10 minutes, 06:00-23:50 UTC
-    - cron: "*/10 6-23 * * *"
+    # every 5 minutes, 06:00-23:55 UTC
+    - cron: "*/5 6-23 * * *"
   workflow_dispatch:
 
 permissions:
