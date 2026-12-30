@@ -1,0 +1,52 @@
+name: keepalive
+
+# Keeps the free Render instance of the Ghurfa room from falling asleep.
+# Render free services sleep after ~15 minutes idle, so one request every
+# 10 minutes is enough to keep it warm.
+#
+# Times below are UTC. Cairo is UTC+2 all year (no DST since 2023), so:
+#   07:00 UTC = 09:00 Cairo  (first ping of the day)
+#   23:00 UTC = 01:00 Cairo next day (last ping of the night)
+# Nothing runs between 01:00 and 09:00 Cairo, so the instance is free to
+# sleep overnight and the monthly instance-hours stay well under 750.
+
+on:
+  schedule:
+    # every 10 minutes, 07:00-23:50 UTC
+    - cron: "*/10 7-23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the room
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -sS -o /dev/null -m 90 -w '%{http_code}' https://ghurfa.onrender.com/ || true)
+            echo "attempt $i -> HTTP $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "the room did not answer with 200"
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      - name: Keep the repo active
+        # GitHub disables scheduled workflows after 60 days without a commit,
+        # so this writes one small commit per month.
+        run: |
+          month=$(date -u +%Y-%m)
+          if [ "$(cat .keepalive-month 2>/dev/null)" != "$month" ]; then
+            echo "$month" > .keepalive-month
+            git config user.name "ghurfa-keepalive"
+            git config user.email "actions@users.noreply.github.com"
+            git add .keepalive-month
+            git commit -m "keepalive $month"
+            git push
+          fi
