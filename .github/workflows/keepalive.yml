@@ -5,15 +5,15 @@ name: keepalive
 # 10 minutes is enough to keep it warm.
 #
 # Times below are UTC. Cairo is UTC+2 all year (no DST since 2023), so:
-#   07:00 UTC = 09:00 Cairo  (first ping of the day)
+#   06:00 UTC = 08:00 Cairo  (first ping of the day)
 #   23:00 UTC = 01:00 Cairo next day (last ping of the night)
-# Nothing runs between 01:00 and 09:00 Cairo, so the instance is free to
-# sleep overnight and the monthly instance-hours stay well under 750.
+# Nothing runs between 01:00 and 08:00 Cairo, so the instance is free to
+# sleep overnight and the monthly instance-hours stay well under 750 (~540).
 
 on:
   schedule:
-    # every 10 minutes, 07:00-23:50 UTC
-    - cron: "*/10 7-23 * * *"
+    # every 10 minutes, 06:00-23:50 UTC
+    - cron: "*/10 6-23 * * *"
   workflow_dispatch:
 
 permissions:
