@@ -38,7 +38,7 @@ jobs:
           echo "the room did not answer"
           exit 1
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Keep the repo active
         # GitHub disables scheduled workflows after 60 days without a commit,
